@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blood Bank Management System</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;  /* Full height */
+            background-image: url("/static/images/welcome_bg.jpeg");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            background-position: center;
+            font-family: Arial, sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;  /* Center vertically */
+            align-items: center;      /* Center horizontally */
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 36px;
+            text-shadow: 2px 2px 8px #000;
+            margin: 0 0 20px 0;  /* Reduce space */
+        }
+
+        form {
+            margin: 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            background-color: #a93226;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Blood Bank Management System</h1>
+
+    <!-- Login Button -->
+    <form action="{{ url_for('auth.login') }}" method="post">
+        <button type="submit">Login</button>
+    </form>
+</body>
+</html>
+

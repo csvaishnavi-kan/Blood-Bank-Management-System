@@ -1,0 +1,187 @@
+{% extends 'admin/clean_layout.html' %}
+{% block content %}
+
+<h2 style="color:#8B0000; text-align:center; font-size: 50px; margin-bottom: 40px;">Recipient Reports Dashboard</h2>
+
+<!-- Demographics Cards -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
+<div class="report-cards" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px;">
+
+  <!-- Total Recipients Card -->
+  <div class="card" style="padding: 40px; background: #f8f9fa; border-radius: 10px; box-shadow: 0 2px 20px rgba(0,0,0,0.1); min-width: 600px; text-align: center;">
+    <h4 style="font-family: 'Merriweather', serif; color: #000000; font-size: 26px; margin-bottom: 15px;">Total Recipients</h4>
+    <p style="font-size: 32px; color: #008000; font-weight: bold;">{{ total_recipients }}</p>
+  </div>
+
+  <!-- Status Summary Card -->
+  <div class="card" style="padding: 40px; background: #eafaf1; border-radius: 10px; box-shadow: 0 2px 20px rgba(0,0,0,0.1); min-width: 400px; text-align: center;">
+    <h4 style="font-family: 'Merriweather', serif; color: #000000; font-size: 26px; margin-bottom: 15px;">Status Summary</h4>
+    <p style="font-size: 22px; color: #27ae60; font-weight: bold;">Active: {{ status_dist['Active'] }}</p>
+    <p style="font-size: 22px; color: #c0392b; font-weight: bold;">Inactive: {{ status_dist['Inactive'] }}</p>
+  </div>
+
+</div>
+
+
+<!-- Charts Section -->
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; margin-bottom: 60px;">
+  <div style="flex: 1; min-width: 400px;"><canvas id="bloodGroupChart"></canvas></div>
+  <div style="flex: 1; min-width: 400px;"><canvas id="statusBarChart"></canvas></div>
+</div>
+
+<!-- 📌 Donor Assignment Reports -->
+<div style="margin: 60px auto; max-width: 90%;">
+  <h3 style="color:#2c3e50; margin-bottom: 20px;"> Donor Assignment Reports</h3>
+
+  <table style="width: 100%; border-collapse: collapse; font-size: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+    <thead style="background-color: #f0f3f4;">
+      <tr>
+        <th style="padding: 10px; border: 1px solid #ddd;">Metric</th>
+        <th style="padding: 10px; border: 1px solid #ddd;">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">Total Requests</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ total_requests }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">Recipients with Donors Assigned</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ assigned_count }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">Assigned vs Unassigned Ratio</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ assigned_ratio }}% / {{ unassigned_ratio }}%</td>
+      </tr>
+
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">Average Time to Assign Donor (minutes)</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ avg_assignment_time }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">Accepted Responses</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ donor_response['Accepted'] }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">Rejected Responses</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ donor_response['Rejected'] }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #ddd;">No Response</td>
+        <td style="padding: 10px; border: 1px solid #ddd;">{{ donor_response['No Response'] }}</td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+<!-- 📄 Request History Logs -->
+<div style="margin-top: 60px;">
+  <h3 style="color: #2c3e50; text-align: center; margin-bottom: 20px;">Recipient Request History Logs</h3>
+
+  <table style="width: 100%; border-collapse: collapse; font-size: 15px;">
+    <thead style="background: #f8f9fa;">
+      <tr>
+        <th style="border: 1px solid #ccc; padding: 8px;">ID</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Recipient</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Blood Group</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Units</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Submitted</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Status</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Updated</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Assigned Donor</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Hospital</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Address</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in request_history %}
+      <tr>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.id }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.recipient_name }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.blood_group }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.units}}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">
+            {{ r.submission_date.strftime('%Y-%m-%d') if r.submission_date else 'N/A' }}
+        </td>
+
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.status }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.status_updated_at.strftime('%Y-%m-%d') if r.status_updated_at else '' }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.donor_name or 'Unassigned' }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.hospital_name }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.hospital_address }}</td>
+        <td style="border: 1px solid #ccc; padding: 8px;">{{ r.remarks }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- 🔁 Export All Recipients to Excel -->
+<div style="margin-top: 40px;color: #2c3e50;margin-bottom: 20px; text-align: right;">
+  <a href="{{ url_for('admin.export_recipient_report_excel') }}" class="btn btn-success" style="font-size: 40px; padding: 10px 20px;">
+     Export All to Excel
+  </a>
+</div>
+
+
+<h3 style="margin-top: 40px;"> Individual Recipient Reports</h3>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Export PDF</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for recipient in recipients %}
+    <tr>
+      <td>{{ recipient.id }}</td>
+      <td>{{ recipient.name }}</td>
+      <td>
+        <a href="{{ url_for('admin.export_recipient_report_pdf', recipient_id=recipient.id) }}"
+           class="btn btn-sm btn-outline-danger" target="_blank">
+            Download PDF
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const configData = [
+    { id: 'bloodGroupChart', label: 'Recipients by Blood Group', labels: {{ blood_group_dist.keys()|list|tojson }}, data: {{ blood_group_dist.values()|list|tojson }}, color: '	#DC143C' },
+    { id: 'statusBarChart', label: 'Request Status Count', labels: {{ status_counts.keys()|list|tojson }}, data: {{ status_counts.values()|list|tojson }}, color: '#2980b9' },
+  ];
+
+  configData.forEach(cfg => {
+    new Chart(document.getElementById(cfg.id), {
+      type: 'bar',
+      data: {
+        labels: cfg.labels,
+        datasets: [{
+          label: cfg.label,
+          data: cfg.data,
+          backgroundColor: cfg.color,
+          barThickness: 40
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { font: { size: 14 } } },
+          x: { ticks: { font: { size: 14 } } }
+        }
+      }
+    });
+  });
+</script>
+
+{% endblock %}

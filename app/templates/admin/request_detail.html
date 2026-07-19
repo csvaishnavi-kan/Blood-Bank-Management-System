@@ -1,0 +1,161 @@
+{% extends 'admin/clean_layout.html' %}
+
+{% block content %}
+<h2 style="text-align:center; color:#8B0000;">Full Request Details</h2>
+
+<!-- Request Status Heading -->
+{% if request.status %}
+  <div class="status-label {{ request.status|lower }}">
+    {{ request.status.capitalize() }} Request
+  </div>
+{% endif %}
+
+<!-- Request Info -->
+<div class="request-detail-box {{ request.status|lower }}">
+  <h3>{{ request.title }}</h3>
+  <p><strong>Recipient:</strong> {{ request.recipient.name }}</p>
+  <p><strong>Blood Group:</strong> {{ request.recipient.blood_group }}</p>
+  <p><strong>Units Needed:</strong> {{ request.units or 'N/A' }}</p>
+  <p><strong>Required Date:</strong> {{ request.required_datetime.strftime('%Y-%m-%d') if request.required_datetime else 'N/A' }}</p>
+  <p><strong>Urgency:</strong> {{ request.urgency }}</p>
+  <p><strong>Hospital:</strong> {{ request.hospital_name }} - {{ request.hospital_address }}</p>
+  <p><strong>Contact:</strong> {{ request.phone_number }} | {{ request.contact_person }}</p>
+  <p><strong>Doctor:</strong> {{ request.doctor_name }}</p>
+  <p><strong>Note:</strong> {{ request.note }}</p>
+</div>
+
+<!-- Donor Assignment Section -->
+<div class="assign-donor-box">
+  <h3>Assign Donor</h3>
+  <form method="POST" action="{{ url_for('admin.assign_donor_to_request', request_id=request.id) }}">
+    <label for="donor_id">Choose Donor:</label>
+      <select name="donor_id" id="donor_id" required>
+      <option value="" disabled selected>Select Donor</option>
+      {% for donor in eligible_donors %}
+        <option value="{{ donor.id }}">
+          {{ donor.name }} ({{ donor.blood_group }})
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-assign">Confirm Donor Assignment</button>
+  </form>
+</div>
+
+<!-- Eligible Donors List -->
+<div class="donor-list">
+  <h3>Eligible Donors</h3>
+  {% for donor in eligible_donors %}
+    <div class="donor-card" onclick="location.href='{{ url_for('admin.view_donation_history', donor_id=donor.id) }}'">
+      <strong>{{ donor.name }}</strong> ({{ donor.blood_group }})
+    </div>
+  {% else %}
+    <p>No eligible donors available.</p>
+  {% endfor %}
+</div>
+
+<!-- Update Request Status -->
+<div class="status-update-box">
+  <h3>Update Request Status</h3>
+  <form method="POST" action="{{ url_for('admin.update_request_status', request_id=request.id) }}">
+    <select name="status" required>
+      <option value="">Select Status</option>
+      <option value="Pending">Pending</option>
+      <option value="Approved">Approved</option>
+      <option value="Rejected">Rejected</option>
+      <option value="Completed">Completed</option>
+    </select>
+    <button type="submit">Update</button>
+  </form>
+</div>
+
+<style>
+  .status-label {
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    max-width: 300px;
+    margin: 0 auto 20px auto;
+  }
+
+  .status-label.approved {
+    background-color: #d4edda;
+    color: #155724;
+  }
+
+  .status-label.rejected {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+
+  .status-label.pending {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+
+  .status-label.completed {
+    background-color: #d1ecf1;
+    color: #0c5460;
+  }
+
+  .request-detail-box {
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 25px;
+    background: #fefefe;
+    border-radius: 12px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    border: 1px solid #ddd;
+  }
+
+  .request-detail-box.rejected {
+    background-color: #fff5f5;
+  }
+
+  .assign-donor-box, .status-update-box {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #fafafa;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+  }
+
+  .assign-donor-box select,
+  .status-update-box select {
+    padding: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .btn-assign {
+    background-color: #8B0000;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+
+  .donor-list {
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+
+  .donor-card {
+    background: #f1f1f1;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .donor-card:hover {
+    background: #e0e0e0;
+  }
+</style>
+{% endblock %}

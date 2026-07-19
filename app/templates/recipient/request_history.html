@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Request History</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      padding: 150px;
+      background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .history-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+    }
+
+    .row {
+      margin-bottom: 8px;
+    }
+
+    .label {
+      font-weight: bold;
+      color: #444;
+    }
+
+    .value {
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📋 Blood Request History</h2>
+
+{% if requests %}
+  {% for req in requests %}
+    <div class="history-card">
+      <div class="row"><span class="label">Blood Group:</span> <span class="value">{{ req.blood_group }}</span></div>
+      <div class="row"><span class="label">Units Needed:</span> <span class="value">{{ req.units_needed }}</span></div>
+      <div class="row"><span class="label">Required Date:</span> <span class="value">{{ req.required_date }}</span></div>
+      <div class="row"><span class="label">Hospital:</span> <span class="value">{{ req.hospital_name }}</span></div>
+      <div class="row"><span class="label">Location:</span> <span class="value">{{ req.hospital_location }}</span></div>
+      <div class="row"><span class="label">Status:</span> <span class="value">{{ req.status or 'Pending' }}</span></div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p>No blood requests found.</p>
+{% endif %}
+
+</body>
+</html>

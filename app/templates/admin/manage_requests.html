@@ -1,0 +1,110 @@
+{% extends 'admin/clean_layout.html' %}
+
+{% block content %}
+<h2 style="text-align:center; color:#8B0000;"> Blood Request Management</h2>
+
+<!-- Filter Dropdown -->
+<div class="filter-section">
+<form method="GET" action="{{ url_for('admin.manage_requests') }}">
+  <label for="status">Filter by Status:</label>
+  <select name="status" id="status" onchange="this.form.submit()">
+    <option value="">All</option>
+    <option value="Approved" {% if filter_status =='Approved' %}selected{% endif %}>Approved</option>
+    <option value="Pending" {% if filter_status =='Pending' %}selected{% endif %}>Pending</option>
+    <option value="Rejected" {% if filter_status =='Rejected' %}selected{% endif %}>Rejected</option>
+    <option value="Completed" {% if filter_status =='Completed' %}selected{% endif %}>Completed</option>
+  </select>
+</form>
+
+</div>
+
+<!-- Requests Grid -->
+<div class="request-grid">
+{% for request in requests %}
+  {% if request.recipient %}
+    <div class="request-card" onclick="location.href='{{ url_for('admin.request_details', request_id=request.id) }}'">
+      <div class="request-icon">❤️</div>
+      <div class="request-name">{{ request.recipient.name }}</div>
+      <div class="request-blood">🩸 {{ request.recipient.blood_group }}</div>
+      <div class="request-btn">View Details</div>
+    </div>
+  {% else %}
+    <div class="request-card disabled">
+      <div class="request-icon">⚠️</div>
+      <div class="request-name">Unknown Recipient</div>
+      <div class="request-blood" style="color:red;">Not Found</div>
+      <div class="request-btn" style="background-color: gray; cursor: not-allowed;">History Not Found</div>
+    </div>
+  {% endif %}
+{% endfor %}
+
+</div>
+
+<style>
+  .filter-section {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .filter-section select {
+    padding: 6px 12px;
+    margin-left: 10px;
+  }
+
+  .request-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .request-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.2s;
+    text-align: center;
+  }
+
+  .request-card:hover {
+    transform: scale(1.03);
+  }
+
+  .request-card.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .request-icon {
+    font-size: 2em;
+    color: crimson;
+    margin-bottom: 10px;
+  }
+
+  .request-name {
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #333;
+  }
+
+  .request-blood {
+    font-size: 14px;
+    color: #555;
+  }
+
+  .request-btn {
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background-color: #8B0000;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+  }
+</style>
+
+{% endblock %}

@@ -1,0 +1,75 @@
+<!-- templates/recipient/donor_profile.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Donor Profile</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;}
+
+    .profile-container {
+      max-width: 500px;
+      margin: auto;
+      background-color: transparent;
+       border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0.5,0,1);
+      padding: 50px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .profile-container img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+
+    .profile-container p {
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 8px 16px;
+      background: #6c757d;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+
+    .back-btn:hover {
+      background: #495057;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="profile-container">
+    <img src="{{ url_for('static', filename='uploads/profile_pics/profile_' + donor.user_id|string + '.png') }}"
+         onerror="this.onerror=null;this.src='/static/images/default-profile.png';"
+         alt="Donor Photo">
+
+    <h2>{{ donor.name }}</h2>
+    <p><strong>Blood Group:</strong> {{ donor.blood_group }}</p>
+
+    <!-- Show full info -->
+    <p><strong>Age:</strong> {{ donor.age }}</p>
+    <p><strong>Email:</strong> {{ donor.email }}</p>
+    <p><strong>Phone:</strong> {{ donor.phone_number }}</p>
+    <p><strong>Last Donation:</strong> {{ donor.last_donation_date or 'N/A' }}</p>
+    <p><strong>Status:</strong> {% if donor.is_active %}Active{% else %}Inactive{% endif %}</p>
+
+    <a href="{{ url_for('recipient.view_donors') }}" class="back-btn">⬅ Back to Donors</a>
+  </div>
+
+</body>
+</html>

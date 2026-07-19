@@ -1,0 +1,126 @@
+{% extends 'admin/clean_layout.html' %}
+
+{% block content %}
+<style>
+  .edit-form-wrapper {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 35px 40px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .form-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #8B0000;
+    text-align: center;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+
+  .form-group label {
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .form-control {
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    padding: 10px 14px;
+    font-size: 16px;
+    background-color: rgba(255,255,255,0.85);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .form-control:focus {
+    border-color: #8B0000;
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.2);
+  }
+
+  .btn-submit {
+    background-color: #8B0000;
+    color: white;
+    font-weight: bold;
+    border-radius: 12px;
+    padding: 10px 24px;
+    margin-top: 25px;
+    transition: 0.3s ease;
+    display: block;
+    width: 100%;
+  }
+
+  .btn-submit:hover {
+    background-color: #a11111;
+  }
+
+  .form-section {
+    margin-bottom: 22px;
+  }
+
+  .icon-label {
+    margin-right: 6px;
+    color: #8B0000;
+  }
+</style>
+
+<div class="edit-form-wrapper">
+  <div class="form-title"> Edit Appointment</div>
+
+  <form method="POST">
+    <div class="form-section">
+      <label for="role"><i class="icon-label">️</i>Role</label>
+      <select class="form-control" name="role" required>
+        <option value="donor" {% if appointment.role =='donor' %}selected{% endif %}>Donor</option>
+        <option value="recipient" {% if appointment.role =='recipient' %}selected{% endif %}>Recipient</option>
+      </select>
+    </div>
+
+    <div class="form-section">
+      <label for="blood_group"><i class="icon-label"> </i>Blood Group</label>
+      <input type="text" class="form-control" name="blood_group" value="{{ appointment.blood_group }}" required>
+    </div>
+
+    <div class="form-section">
+      <label for="date"><i class="icon-label"> </i>Date</label>
+      <input type="date" class="form-control" name="date" value="{{ appointment.date }}" required>
+    </div>
+
+    <div class="form-section">
+      <label for="time"><i class="icon-label"> </i>Time</label>
+      <input type="time" class="form-control" name="time" value="{{ appointment.time }}">
+    </div>
+
+    <div class="form-section">
+      <label for="status"><i class="icon-label"> </i>Status</label>
+      <select class="form-control" name="status" required>
+        <option value="Scheduled" {% if appointment.status =='Scheduled' %}selected{% endif %}>Scheduled</option>
+        <option value="Completed" {% if appointment.status =='Completed' %}selected{% endif %}>Completed</option>
+        <option value="Cancelled" {% if appointment.status =='Cancelled' %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+
+    <div class="form-section">
+      <label for="purpose"><i class="icon-label"> </i>Purpose</label>
+      <textarea class="form-control" name="purpose" rows="3" required>{{ appointment.purpose }}</textarea>
+    </div>
+
+    <div class="form-section">
+      <label for="location"><i class="icon-label"></i>Location</label>
+      <input type="text" class="form-control" name="location" value="{{ appointment.location }}" required>
+    </div>
+
+    <div class="form-section">
+      <label for="assigned_doctor"><i class="icon-label"> </i>Assigned Doctor</label>
+      <input type="text" class="form-control" name="assigned_doctor" value="{{ appointment.assigned_doctor }}">
+    </div>
+
+    <button type="submit" class="btn btn-submit"> Update Appointment</button>
+  </form>
+</div>
+{% endblock %}

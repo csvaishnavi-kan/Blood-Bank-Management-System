@@ -1,0 +1,92 @@
+
+<style>
+
+    body {
+        font-family: Arial, sans-serif;
+        padding: 120px;
+        background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    .history-container {
+        max-width: 1000px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    table, th, td {
+        border: 1px solid #ccc;
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #f8f8f8;
+    }
+
+    tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+</style>
+
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="history-container">
+    <h2>Donation History</h2>
+
+    {% if donations %}
+    <table>
+        <thead>
+            <tr>
+                <th>Donation ID</th>
+                <th>Date of Donation</th>
+                <th>Center</th>
+                <th>Donation Type</th>
+                <th>Units</th>
+                <th>Status</th>
+                <th>Next Eligible Date</th>
+                <th>Certificate</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in donations %}
+            <tr>
+                <td>{{ d.id }}</td>
+                <td>{{ d.date }}</td>
+                <td>{{ d.center }}</td>
+                <td>{{ d.type }}</td>
+                <td>{{ d.units }}</td>
+                <td>{{ d.status }}</td>
+                <td>{{ d.next_eligible }}</td>
+                <td>
+                    <a href="{{ d.certificate_link }}" target="_blank">Download</a>
+                </td>
+                <td>{{ d.notes }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="text-align: center;">No donation records found yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<!-- admin/clean_layout.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Blood Bank</title>
+  {% block styles %}{% endblock %}
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f8;
+    }
+
+    header {
+      background-color: #8B0000; /* Dark red */
+      padding: 15px 20px;
+      color: white;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .container {
+      padding: 30px 50px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    th {
+      background-color: #8B0000;  /* Dark red header */
+      color: white;
+      padding: 12px;
+    }
+
+    td {
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:nth-child(odd) {
+      background-color: #fff5f5;
+    }
+
+    .action-link {
+      margin-right: 10px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .approve { color: green; }
+    .deny { color: red; }
+    .complete { color: #8e44ad; }
+    .assign { color: #d35400; }
+    .history { color: #2980b9; }
+    .no-request { color: gray; }
+  </style>
+</head>
+<body>
+  <header>
+    Blood bank Management - Admin Panel
+  </header>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

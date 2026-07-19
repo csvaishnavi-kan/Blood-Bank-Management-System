@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Recipient Dashboard</title>
+  <style>
+body{
+     min-height:100vh;
+      margin: 0;
+      padding:0;
+      background-image: url("/static/images/don-rec-dashboard.png");
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+h1{
+    text-align:center;
+    position:relative;
+    top:40px;
+    
+    font-size:70px;
+    font-weight:bold;
+
+  
+    background: linear-gradient(
+        to right,
+        #5c0000,
+        #d90429,
+        #5c0000
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+    .menu{
+    position: relative; 
+    width: 100%; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    padding: 10px 20px;
+    box-sizing: border-box;
+    }
+
+
+.btn{
+          position: absolute;
+          left:92%;
+          bottom:130px;
+    }
+
+.logout{
+         padding: 10px 20px;
+         background-color: rgb(214, 86, 86);
+         color: white;
+         font-size: 14px;
+         font-weight: 800;
+         border: 2px solid rgb(117, 17, 17);
+         border-radius: 10px;
+
+}
+
+.logout:hover{
+
+            background-color: ghostwhite;
+            color:rgb(119, 9, 9);
+            font-size: 16px;
+            font-weight: 700;
+            text-shadow: 0 0 20px  rgb(0, 0, 0),0 0 40px  rgb(0, 0, 0),0 0 60px  rgb(0, 0, 0),0 0 80px  rgb(0, 0, 0);
+            transform: scale(0.9);
+}
+
+
+.nav{
+
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    gap: 60px;
+    position:fixed; 
+    top: 20px; 
+    width: 100%;
+    z-index: 1000; 
+}
+
+.nav a{
+
+   text-decoration: none;
+   color: black;
+   font-size: 20px;
+}
+
+.nav a:hover{
+              color:rgba(13, 13, 94, 0.76);
+              text-shadow: 0 0 40px white,0 0 60px white;}
+
+.info-card{
+    position: absolute;
+    top:30%;
+    left:22%;
+    background-image: radial-gradient(rgba(223, 218, 218, 0.749) ,rgba(255, 255, 255, 0));
+    border: 2px solid rgba(255, 255, 255, 0.451);
+    padding:50px;
+    height:50%;
+    width:50%;
+    border-radius: 12px;
+    animation: info 5s ease 0s 1 forwards;
+
+}
+
+@keyframes info {
+  from {
+         transform: translateY(-100px);
+
+  }
+
+  to{
+
+    transform:translateY(0px);
+  }
+  
+}
+
+.info-row{
+
+        font-size: 35px;
+        color: rgb(12, 13, 13);
+}
+  </style>
+</head>
+<body>
+
+<main class="container">
+
+  <header>
+
+    <h1> Recipient </h1>
+
+    <section class="menu">
+    <div class="btn">
+     <button class="logout" onclick="location.href='{{ url_for('auth.logout') }}'">
+    Logout
+    </button>
+
+
+    </div>
+
+  <nav>
+  <div class="nav">
+    <a href="{{ url_for('recipient.request_blood') }}"> Request Blood</a>
+    <a href="{{ url_for('recipient.request_history') }}"> Request History</a>
+    <a href="{{ url_for('recipient.view_donors') }}">View Donors</a>
+    <a href="{{ url_for('recipient.edit_profile') }}"> Edit Profile</a>
+  </div>
+  </nav>
+    </section>
+
+  </header>
+
+   <section>
+    <div class="info-card">
+      <div class="info-row"><span class="label">Name:</span> <span class="value">{{ recipient.name }}</span></div>
+      <div class="info-row"><span class="label">Email:</span> <span class="value">{{ user.email }}</span></div>
+      <div class="info-row"><span class="label">Phone:</span> <span class="value">{{ recipient.phone_number }}</span></div>
+      <div class="info-row"><span class="label">Blood Group:</span> <span class="value">{{ recipient.blood_group }}</span></div>
+      <div class="info-row"><span class="label">Required Date:</span> <span class="value">{{ recipient.required_date }}</span></div>
+      <div class="info-row"><span class="label">Status:</span> <span class="value">{{ recipient.status or "Active" }}</span></div>
+      <div class="info-row"><span class="label">Location:</span> <span class="value">{{ recipient.hospital_location }}</span></div>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

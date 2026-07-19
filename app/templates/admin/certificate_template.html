@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Donation Certificate</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            border: 5px solid #e74c3c;
+            width: 700px;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+            color: #e74c3c;
+        }
+        p {
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        .center {
+            text-align: center;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Blood Donation Certificate</h1>
+    <p>This is to certify that <strong>{{ donor.name }}</strong> (Blood Group: <strong>{{ donor.blood_group }}</strong>)
+    has generously donated blood on <strong>{{ donation.date.strftime('%d-%m-%Y') }}</strong>.</p>
+
+    <p>We sincerely thank you for your noble contribution and support to saving lives.</p>
+
+    <div class="center">
+        <p>-- Blood Bank Management Team</p>
+    </div>
+</body>
+</html>

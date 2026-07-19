@@ -1,0 +1,26 @@
+{% extends 'admin/clean_layout.html' %}
+{% block content %}
+<h2>🧑‍💻 Activity Logs</h2>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Admin</th>
+      <th>Action</th>
+      <th>Details</th>
+      <th>Timestamp</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for log in logs %}
+    <tr>
+      <td>{{ log.id }}</td>
+      <td>{{ log.admin.username }}</td>
+      <td>{{ log.action }}</td>
+      <td>{{ log.details }}</td>
+      <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

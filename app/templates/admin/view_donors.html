@@ -1,0 +1,187 @@
+{% extends 'admin/clean_layout.html' %}
+
+{% block content %}
+<h2>Manage Donors</h2>
+
+<div class="filters">
+  <form method="GET" action="{{ url_for('admin.view_donors') }}">
+    <!-- Blood Group Filter -->
+    <select name="blood_group" class="btn btn-filter">
+      <option value="">All Blood Groups</option>
+      {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+        <option value="{{ group }}" {% if request.args.get('blood_group') == group %}selected{% endif %}>{{ group }}</option>
+      {% endfor %}
+    </select>
+
+    <!-- City Filter -->
+    <input type="text" name="city" placeholder="Enter City" value="{{ request.args.get('city', '') }}" class="btn btn-filter">
+
+    <!-- Status Filter -->
+    <select name="status" class="btn btn-filter">
+      <option value="">All Status</option>
+      <option value="active" {% if request.args.get('status') =='active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if request.args.get('status') =='inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+
+    <button type="submit" class="btn btn-filter">Filter</button>
+  </form>
+</div>
+
+
+
+<!-- Donor Table -->
+{% if donors %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for donor in donors %}
+        <tr>
+            <td>{{ donor.id }}</td>
+            <td>{{ donor.name }}</td>
+            <td>{{ donor.blood_group }}</td>
+            <td>{{ donor.city }}</td>
+            <td>{{ donor.phone_number }}</td>
+            <td>{{ donor.status }}</td>
+            <td>
+             <a href="{{ url_for('admin.edit_donor', donor_id=donor.id) }}" class="btn btn-edit">Edit</a>
+                <a href="{{ url_for('admin.view_donation_history', donor_id=donor.id) }}" class="btn btn-history">History</a>
+                {% if donor.status == 'active' %}
+             <a href="{{ url_for('admin.toggle_donor_status', donor_id=donor.id) }}" class="btn btn-block">Block</a>
+                {% else %}
+                <a href="{{ url_for('admin.toggle_donor_status', donor_id=donor.id) }}" class="btn btn-unblock">Unblock</a>
+                {% endif %}
+
+            </td>
+
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p>No donors found.</p>
+{% endif %}
+{% endblock %}
+
+{% block styles %}
+<style>
+  /* === Heading === */
+  h2 {
+    text-align: center;
+    color: #8B0000;
+    margin-bottom: 30px;
+    font-size: 32px;
+  }
+
+  /* === Filter Section === */
+  .filters {
+    background-color: #fff;
+    padding: 15px 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+
+  .filters form {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .filters select,
+  .filters input[type="text"] {
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 180px;
+    color: #333;
+    background-color: #fff;
+  }
+
+  /* === Table === */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+  }
+
+  th, td {
+    padding: 14px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+  }
+
+  th {
+    background-color: #8B0000;
+    color: white;
+    font-weight: 600;
+  }
+
+  tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  p {
+    text-align: center;
+    margin-top: 30px;
+    color: #777;
+  }
+
+  /* === Button Base === */
+  .btn {
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin: 3px 4px;
+    display: inline-block;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    color: white;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .btn:hover {
+    transform: scale(1.05);
+    opacity: 0.95;
+  }
+
+  /* === Specific Button Colors === */
+  .btn-filter {
+    background-color: #27ae60; /* ✅ Only for Filter Button */
+  }
+
+  .btn-edit {
+    background-color: #2980b9;
+  }
+
+  .btn-history {
+    background-color: #e67e22;
+  }
+
+  .btn-block {
+    background-color: #c0392b;
+  }
+
+  .btn-unblock {
+    background-color: #2ecc71;
+  }
+</style>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+    <div class="info">
+        <div class="info-row"><span class="label">Name:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Email:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Phone:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Blood Group:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Last Donation:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Next Eligible Date:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Total Donations:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Status:</span> <span class="value"></span></div>
+        <div class="info-row"><span class="label">Diseases:</span> <span class="value"></span></div>

@@ -1,0 +1,58 @@
+<style>
+  body{
+    background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+  }
+
+  form{
+    background-color: transparent;
+    padding: 80px 100px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0.5,0,1);
+  }
+</style>
+
+
+
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Request Blood</h3>
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Blood Group</label>
+      <select class="form-select" name="blood_group" required>
+        <option value="">-- Select --</option>
+        <option>A+</option>
+        <option>B+</option>
+        <option>AB+</option>
+        <option>O+</option>
+        <option>A-</option>
+        <option>B-</option>
+        <option>AB-</option>
+        <option>O-</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Quantity (Units)</label>
+      <input type="number" name="quantity" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Reason</label>
+      <textarea name="reason" class="form-control" required></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Hospital Details</label>
+      <input type="text" name="hospital" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Required Date & Time</label>
+      <input type="datetime-local" name="required_datetime" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+  </form>
+</div>
+{% endblock %}

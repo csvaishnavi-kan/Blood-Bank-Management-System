@@ -1,0 +1,75 @@
+<!-- templates/recipient/view_donors.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Donors</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .donor-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .donor-card {
+      background-color: transparent;
+      padding: 80px 100px;
+      box-shadow: 0 0 10px rgba(0,0.5,0,1);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .donor-card img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin-bottom: 10px;
+      
+    }
+
+    .donor-card a {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+
+    .donor-card a:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🧑‍🤝‍🧑 Available Donors</h2>
+
+  <div class="donor-list">
+    {% for donor in donors %}
+      <div class="donor-card">
+        <img src="{{ url_for('static', filename='uploads/profile_pics/profile_' + donor.user_id|string + '.png') }}"
+             onerror="this.onerror=null;this.src='/static/images/default-profile.png';"
+             alt="Donor Photo">
+
+        <p><strong>Name:</strong> {{ donor.name }}</p>
+        <p><strong>Blood Group:</strong> {{ donor.blood_group }}</p>
+
+        <a href="{{ url_for('recipient.view_donor', donor_id=donor.id) }}">View Profile</a>
+      </div>
+    {% endfor %}
+  </div>
+
+</body>
+</html>

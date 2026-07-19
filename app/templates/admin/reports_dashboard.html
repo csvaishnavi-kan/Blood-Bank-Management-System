@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reports Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0D0D2B;
+      color: #ffffff;
+    }
+
+    .dashboard {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 50px;
+      margin-bottom: 40px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .report-button {
+      padding: 25px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      color: white;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .report-button:hover {
+      transform: scale(1.03);
+    }
+
+    .donor-btn { background: linear-gradient(to right, #4e54c8, #8f94fb); }
+    .recipient-btn { background: #d7263d; }
+    .inventory-btn { background: #1687a7; }
+    .appointment-btn { background: #f76c5e; }
+    .request-btn { background: #184E68; }
+    .activity-btn {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      padding: 12px 22px;
+      background: linear-gradient(to right, #d66d75, #e29587);
+      font-size: 16px;
+    }
+
+    .chart-section {
+      margin-top: 50px;
+      background-color: #1B1B3A;
+      padding: 40px;
+      border-radius: 15px;
+    }
+
+    .chart-title {
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      height: 260px;
+      gap: 35px;
+      justify-content: center;
+    }
+
+    .bar {
+      width: 90px;
+      background: linear-gradient(to top, #ff6a00, #ee0979);
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      padding-bottom: 4px;
+    }
+
+    .bar:nth-child(1) { height: 100px; }
+    .bar:nth-child(2) { height: 160px; }
+    .bar:nth-child(3) { height: 200px; }
+    .bar:nth-child(4) { height: 250px; }
+
+    .bar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+   }
+
+    .bar-label {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  }
+
+
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+  <h1> Reports Dashboard</h1>
+<br><br>
+   <!-- Bar Chart -->
+<h3 style="text-align: center;">Recipient Blood Group Request Counts</h3>
+<canvas id="bloodGroupChart" width="400" height="170"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const bloodGroupLabels = {{ recipient_blood_group_stats.keys()|list|tojson }};
+    const bloodGroupData = {{ recipient_blood_group_stats.values()|list|tojson }};
+
+    const ctx = document.getElementById('bloodGroupChart').getContext('2d');
+    const bloodGroupChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: bloodGroupLabels,
+            datasets: [{
+                label: 'No. of Requests per Blood Group',
+                data: bloodGroupData,
+                backgroundColor: '#df3562',
+                borderColor: '#df3562',
+                borderWidth: 1
+            }]
+        },
+options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            size: 25  // 🔸 Legend label font size (optional)
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        font: {
+                            size: 25  // 🟪 X-axis labels (blood groups like A+, B+)
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        font: {
+                            size: 25  // 🟪 Y-axis labels (numbers like 0, 5, 10)
+                        },
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+<br>
+  <!-- Admin Activity Logs Button -->
+  <button class="report-button activity-btn">Admin Activity Logs</button>
+
+  <!-- Main Report Buttons -->
+    <a href="{{ url_for('admin.donor_reports') }}" style="
+    display: inline-block;
+    padding: 23px 28px;
+    margin: 10px;
+    background-color: #581845;
+    border: 2px solid #581845 ;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 18px;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s ease;
+     ">
+     Donor Reports
+     </a>
+
+    <a href="{{ url_for('admin.recipient_reports') }}">
+    <button class="btn btn-primary report-button recipient-btn" style="margin-bottom: 30px; padding: 28px 24px; font-size: 18px; font-weight: 600; border-radius: 8px;">
+     Recipient Reports
+    </button>
+     </a>
+    <a href="{{ url_for('admin.blood_inventory_report') }}">Blood Inventory Report</a>
+
+
+  </div>
+</div>
+</body>
+</html>

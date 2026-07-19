@@ -1,0 +1,216 @@
+{% extends 'admin/clean_layout.html' %}
+
+{% block content %}
+<h2>Appointment Management</h2>
+
+<!-- Filter Section -->
+<div class="filters">
+  <form method="GET" action="{{ url_for('admin.view_appointments') }}">
+    <select name="role">
+      <option value="">All Roles</option>
+      <option value="donor" {% if role =='donor' %}selected{% endif %}>Donor</option>
+      <option value="recipient" {% if role =='recipient' %}selected{% endif %}>Recipient</option>
+    </select>
+
+    <select name="blood_group">
+      <option value="">All Blood Groups</option>
+      {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+        <option value="{{ group }}" {% if blood_group == group %}selected{% endif %}>{{ group }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="Scheduled" {% if status =='Scheduled' %}selected{% endif %}>Scheduled</option>
+      <option value="Completed" {% if status =='Completed' %}selected{% endif %}>Completed</option>
+      <option value="Cancelled" {% if status =='Cancelled' %}selected{% endif %}>Cancelled</option>
+    </select>
+
+    <button type="submit" class="btn btn-filter">Filter</button>
+  </form>
+</div>
+                                       <h3> Create Appointment </h3>
+<!-- Create New Appointment Form -->
+<div class="filters" style="margin-top: 30px;">
+  <form method="POST" action="{{ url_for('admin.create_appointment') }}">
+    <select name="role" required>
+      <option value="">Select Role</option>
+      <option value="donor">Donor</option>
+      <option value="recipient">Recipient</option>
+    </select>
+
+    <input type="text" name="user_name" placeholder="User Name" required>
+    <select name="blood_group" required>
+      <option value="">Blood Group</option>
+      {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+        <option value="{{ group }}">{{ group }}</option>
+      {% endfor %}
+    </select>
+
+    <input type="date" name="date" required>
+    <input type="time" name="time">
+    <input type="text" name="purpose" placeholder="Purpose">
+    <input type="text" name="location" placeholder="Location">
+    <input type="text" name="assigned_doctor" placeholder="Assigned Doctor">
+
+    <select name="status">
+      <option value="Scheduled">Scheduled</option>
+      <option value="Completed">Completed</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+
+    <button type="submit" class="btn btn-unblock">Add Appointment</button>
+  </form>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+
+<!-- Appointments Table -->
+{% if appointments %}
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Role</th>
+      <th>Name</th>
+      <th>Blood Group</th>
+      <th>Date</th>
+      <th>Time</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for appt in appointments %}
+<tr>
+  <td>{{ appt.id }}</td>
+  <td>{{ appt.role.title() }}</td>
+  <td>{{ appt.user_name }}</td>
+  <td>{{ appt.blood_group }}</td>
+  <td>{{ appt.date.strftime('%Y-%m-%d') }}</td>
+  <td>
+    {% if appt.time %}
+      {{ appt.time.strftime('%H:%M') }}
+    {% else %}
+      N/A
+    {% endif %}
+  </td>
+  <td>{{ appt.status }}</td>
+  <td>
+    <a href="{{ url_for('admin.view_appointment_details', appointment_id=appt.id) }}" class="btn btn-history">View</a>
+    <a href="{{ url_for('admin.edit_appointment', appointment_id=appt.id) }}" class="btn btn-edit">Edit</a>
+
+    {% if appt.status == 'Scheduled' %}
+    <form method="POST" action="{{ url_for('admin.mark_appointment_completed', appointment_id=appt.id) }}" style="display:inline;">
+      <button type="submit" class="btn btn-unblock">Mark Completed</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('admin.cancel_appointment', appointment_id=appt.id) }}" style="display:inline;">
+      <input type="hidden" name="reason" value="Cancelled by Admin">
+      <button type="submit" class="btn btn-block">Cancel</button>
+    </form>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+  </table>
+{% else %}
+  <p>No appointments found.</p>
+{% endif %}
+
+<style>
+  h2 {
+    text-align: center;
+    color: #8B0000;
+    margin-bottom: 30px;
+    font-size: 32px;
+  }
+
+  .filters {
+    background-color: #fff;
+    padding: 15px 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+
+  .filters form {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  select, input[type="date"], input[type="text"], input[type="time"] {
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 160px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin: 3px 4px;
+    display: inline-block;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    color: white;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .btn:hover {
+    transform: scale(1.05);
+    opacity: 0.95;
+  }
+
+  .btn-filter { background-color: #27ae60; }
+  .btn-edit { background-color: #2980b9; }
+  .btn-history { background-color: #e67e22; }
+  .btn-block { background-color: #c0392b; }
+  .btn-unblock { background-color: #2ecc71; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+  }
+
+  th, td {
+    padding: 14px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+  }
+
+  th {
+    background-color: #8B0000;
+    color: white;
+    font-weight: 600;
+  }
+
+  tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  p {
+    text-align: center;
+    margin-top: 30px;
+    color: #777;
+  }
+</style>
+{% endblock %}

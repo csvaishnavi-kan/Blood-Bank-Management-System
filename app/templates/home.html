@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
++<head>
+    <meta charset="UTF-8">
+    <title>Home Page</title>
+   <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-4">Welcome, {{ user.username }}!</h1>
+        <p class="lead">Your email: {{ user.email }}</p>
+        <p class="lead">Your role: {{ user_role }}</p>
+
+        <!-- Logout Form -->
+        <form action="{{ url_for('auth.logout') }}" method="post" class="d-inline mt-3">
+            <button type="submit" class="btn btn-danger btn-lg">Log Out</button>
+        </form>
+    </div>
+
+    <!-- Recipients Table -->
+    <h2 class="mt-5 text-center">All Recipients</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Blood Type</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recipients %}
+                <tr>
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.blood_type }}</td>
+                    <td>{{ r.email }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+</body>
+</html>

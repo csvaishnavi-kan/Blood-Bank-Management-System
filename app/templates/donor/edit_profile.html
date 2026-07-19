@@ -1,0 +1,154 @@
+<style>
+    body { font-family: Arial, sans-serif;
+       padding: 20px;
+      background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+      background-repeat: no-repeat;
+
+      form{
+        background-color: transparent;
+      padding: 80px 100px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0.5,0,1);
+      }
+   
+    }
+
+
+
+</style>
+
+
+
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+  <h2 class="mb-4">Edit Donor Profile</h2>
+<form action="{{ url_for('donor.update_profile') }}" method="POST">
+    <!-- 1. Personal Information -->
+    <div class="card mb-4">
+      <div class="card-header">1. Personal Information</div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Full Name</label>
+            <input type="text" name="name" class="form-control" value="{{ donor.name }}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" value="{{ donor.email }}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Phone Number</label>
+            <input type="text" name="phone_number" class="form-control" value="{{ donor.phone_number }}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Date of Birth</label>
+            <input type="date" name="dob" class="form-control" value="{{ donor.dob }}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Gender</label>
+            <select name="gender" class="form-select">
+              <option value="Male" {% if donor.gender == 'Male' %}selected{% endif %}>Male</option>
+              <option value="Female" {% if donor.gender == 'Female' %}selected{% endif %}>Female</option>
+              <option value="Other" {% if donor.gender == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-md-12 mb-3">
+            <label>Address</label>
+            <textarea name="address" class="form-control">{{ donor.address }}</textarea>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>City</label>
+            <input type="text" name="city" class="form-control" value="{{ donor.city }}">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>State</label>
+            <select name="state" class="form-select">
+              <option value="">Select</option>
+              <option value="Karnataka" {% if donor.state == 'Karnataka' %}selected{% endif %}>Karnataka</option>
+              <option value="Tamil Nadu" {% if donor.state == 'Tamil Nadu' %}selected{% endif %}>Tamil Nadu</option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>Pincode</label>
+            <input type="number" name="pincode" class="form-control" value="{{ donor.pincode }}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Blood Information -->
+    <div class="card mb-4">
+      <div class="card-header">2. Blood Information</div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Blood Group</label>
+            <select name="blood_group" class="form-select">
+              {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                <option value="{{ bg }}" {% if donor.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Last Donation Date</label>
+            <input type="date" name="last_donation_date" class="form-control" value="{{ donor.last_donation_date }}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Eligible to Donate?</label>
+            <input type="text" class="form-control" readonly value="{% if eligible %}Yes{% else %}No{% endif %}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Medical History -->
+    <div class="card mb-4">
+      <div class="card-header">3. Medical History</div>
+      <div class="card-body">
+        {% for field, label in field_labels.items() %}
+          <div class="mb-2">
+            <label>{{ label }}</label>
+            <select name="{{ field }}" class="form-select">
+              <option value="No" {% if field_values[field] == 'No' %}selected{% endif %}>No</option>
+              <option value="Yes" {% if field_values[field] == 'Yes' %}selected{% endif %}>Yes</option>
+            </select>
+          </div>
+        {% endfor %}
+        <div class="mb-3">
+          <label>Do you have any chronic diseases?</label>
+          <input type="text" name="chronic" class="form-control" value="{{ donor.chronic }}">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Donation Preferences -->
+    <div class="card mb-4">
+      <div class="card-header">4. Donation Preferences</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label>Preferred Donation Center</label>
+          <input type="text" name="preferred_center" class="form-control" value="{{ donor.preferred_center }}">
+        </div>
+        <div class="mb-3 form-check">
+          <input class="form-check-input" type="checkbox" name="available" value="Yes" {% if donor.available %}checked{% endif %}>
+          <label class="form-check-label">Available to Donate</label>
+        </div>
+        <div class="mb-3">
+          <label>Available Days / Time</label>
+          <textarea name="available_time" class="form-control">{{ donor.available_time }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for('donor.dashboard') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+{% endblock %}

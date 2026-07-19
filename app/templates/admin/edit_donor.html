@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Donor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #e74c3c;
+        }
+
+        form {
+            max-width: 600px;
+            margin: auto;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #27ae60;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #219150;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Edit Donor</h2>
+
+<form method="POST">
+    <label>Name:</label>
+    <input type="text" name="name" value="{{ donor.name }}" required>
+
+    <label>City:</label>
+    <input type="text" name="city" value="{{ donor.city }}">
+
+    <label>Phone Number:</label>
+    <input type="text" name="phone" value="{{ donor.phone_number }}">
+
+
+    <label>Blood Group:</label>
+    <select name="blood_group" required>
+        {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+        <option value="{{ bg }}" {% if donor.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+        {% endfor %}
+    </select>
+
+    <label>Health History:</label>
+    <textarea name="health_history" rows="3">{{ donor.health_history }}</textarea>
+
+    <label>Status:</label>
+    <select name="status">
+        <option value="active" {% if donor.status == 'active' %}selected{% endif %}>Active</option>
+        <option value="blocked" {% if donor.status == 'blocked' %}selected{% endif %}>Blocked</option>
+    </select>
+
+    <button type="submit">Save</button>
+</form>
+
+</body>
+</html>

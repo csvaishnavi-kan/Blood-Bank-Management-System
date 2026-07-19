@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Admin Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+body{
+
+  
+       background:
+  
+    radial-gradient(circle at left center,
+      rgba(63, 94, 251, 0.45),
+      rgba(131, 58, 180, 0.35),
+      rgba(58, 180, 164, 0.35),
+      transparent 60%
+    ),
+
+    radial-gradient(circle at right center,
+      rgba(131, 58, 180, 0.45),
+      rgba(63, 94, 251, 0.35),
+      rgba(58, 180, 164, 0.35),
+      transparent 60%
+    ),
+
+    linear-gradient(to right, #ffffff, #ffffff);
+}
+
+.sidebar {
+  width: 30%;
+  background-color: #343a40;
+  color: white;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.sidebar h4 {
+  font-size: 4rem;  /* ✅ Keep "Admin" normal */
+  margin-bottom: 40px;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar-menu li {
+  margin-bottom: 30px;
+}
+
+.sidebar-menu a {
+  font-size: 2.0rem;  /* ✅ Make menu options large */
+  color: white;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.sidebar-menu a:hover {
+  color: #0d6efd;
+}
+
+
+  .main-content {
+    display: flex;
+    width: 100%;
+  }
+
+  .summary-cards {
+    width: 30%;
+    padding: 20px;
+  }
+
+  .chart-section {
+    width: 40%;
+    padding: 20px;
+  }
+</style>
+
+
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <div class="bg-dark text-white p-3 vh-100" style="width: 30%;">
+      <h4 class="mb-4">Admin</h4>
+      <ul class="sidebar-menu fs-4">
+        <li><a href="{{ url_for('admin.dashboard') }}" class="text-white">Dashboard</a></li>
+        <li><a href="{{ url_for('admin.view_donors') }}" class="text-white">Donors</a></li>
+        <li><a href="{{ url_for('admin.manage_recipients') }}" class="text-white">Recipients</a></li>
+        <li><a href="{{ url_for('admin.manage_requests') }}" class="text-white">Blood Requests</a></li>
+        <li><a href="{{ url_for('admin.blood_inventory') }}">Blood Inventory</a></li>
+        <li><a href="{{ url_for('admin.view_appointments') }}" class="text-white">Appointments</a></li>
+        <li><a href="{{ url_for('admin.reports_dashboard') }}" class="text-white">Reports</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="p-4 w-100" style="width: 70%;">
+      <!-- Logout button -->
+      <div class="d-flex justify-content-end">
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger mb-3">Logout</a>
+      </div>
+
+      <h2>Admin Dashboard</h2>
+
+      <!-- Dashboard cards -->
+      <div class="row mt-3 mb-4">
+        <div class="col-md-3">
+          <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+              <h5>Total Donors</h5>
+              <p>{{ total_donors }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+              <h5>Total Recipients</h5>
+              <p>{{ total_recipients }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+              <h5>Appointments Today</h5>
+              <p>{{ appointments_today }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-danger mb-3">
+            <div class="card-body">
+              <h5>Pending Requests</h5>
+              <p>{{ pending_requests }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blood Stock + Pie Chart -->
+      <div class="row">
+        <!-- Pie Chart -->
+        <div class="col-md-6">
+          <h4>Blood Stock Levels</h4>
+          <canvas id="bloodStockChart" style="width:100%; height:350px;"></canvas>
+        </div>
+
+        <!-- Low Inventory + Table -->
+        <div class="col-md-6">
+          {% if low_inventory %}
+           <button class="btn btn-danger mb-3" onclick="showLowInventoryAlert()">
+             ⚠️ Low Inventory Alert ({{ low_inventory | length }})
+           </button>
+          {% endif %}
+
+          <table class="table mt-3">
+            <thead>
+              <tr>
+                <th>Blood Group</th>
+                <th>Units Available</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for stock in stock_levels %}
+              <tr>
+                <td>{{ stock.blood_group }}</td>
+                <td>{{ stock.quantity }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const ctx = document.getElementById('bloodStockChart').getContext('2d');
+    const bloodStockChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: {{ chart_labels | tojson }},
+        datasets: [{
+          label: 'Blood Units',
+          data: {{ chart_values | tojson }},
+          backgroundColor: [
+            '#FF6384', '#36A2EB', '#FFCE56',
+            '#4BC0C0', '#9966FF', '#FF9F40',
+            '#C9CBCF', '#8BC34A'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    function showLowInventoryAlert() {
+      alert("Warning! Some blood groups are running low on stock. Please restock soon.");
+    }
+  </script>
+
+<script>
+  const lowInventoryGroups = {{ low_blood_groups | tojson }};
+
+  function showLowInventoryAlert() {
+    if (lowInventoryGroups.length === 0) {
+      alert("All blood stocks are sufficient.");
+    } else {
+      alert("⚠️ Low Inventory:\n" + lowInventoryGroups.join(", "));
+    }
+  }
+</script>
+
+</body>
+
+</html>

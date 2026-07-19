@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Appointments</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      padding: 120px;
+        background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+      background-repeat: no-repeat;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .appointment-card {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .appointment-row {
+      margin-bottom: 8px;
+    }
+    .label {
+      font-weight: bold;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🩸 My Scheduled Appointments</h2>
+
+  {% if appointments %}
+    {% for appt in appointments %}
+      <div class="appointment-card">
+        <div class="appointment-row"><span class="label">Preferred Date:</span> {{ appt.preferred_date.strftime('%Y-%m-%d') }}</div>
+        <div class="appointment-row"><span class="label">Preferred Time:</span> {{ appt.preferred_time }}</div>
+        <div class="appointment-row"><span class="label">Alternate Date:</span> {{ appt.alternate_date.strftime('%Y-%m-%d') if appt.alternate_date else 'N/A' }}</div>
+        <div class="appointment-row"><span class="label">Center:</span> {{ appt.donation_center }}</div>
+        <div class="appointment-row"><span class="label">Address:</span> {{ appt.center_address }}</div>
+        <div class="appointment-row"><span class="label">City/State:</span> {{ appt.city_state }}</div>
+        <div class="appointment-row"><span class="label">Status:</span> {{ appt.status }}</div>
+        <div class="appointment-row"><span class="label">Notes:</span> {{ appt.notes or 'None' }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No appointments scheduled yet.</p>
+  {% endif %}
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Schedule Next Donation</title>
+  <style>
+    body { font-family: Arial, sans-serif;
+       padding: 20px;
+      background-image: url('/static/images/bg-d&R.png');
+        background-size: cover;
+        background-position: center;
+      background-repeat: no-repeat;
+   
+    }
+    form { max-width: 600px; margin: auto; background-color: transparent;
+      padding: 80px 100px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0.5,0,1);}
+    label { display: block; margin-top: 15px; }
+    input, select, textarea { width: 100%; padding: 8px; margin-top: 5px; }
+    .readonly { background-color: #f1f1f1; }
+    .button { margin-top: 20px; padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; }
+    .button:hover { background: #218838; }
+    .section-title { font-size: 18px; margin-top: 30px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+  </style>
+</head>
+<body>
+
+  <h2>Schedule Next Donation</h2>
+  <form action="/donor/schedule" method="POST">
+
+    <div class="section-title">1. Donor Information</div>
+    <label>Donor Name</label>
+    <input type="text" name="donor_name" value="{{ donor.name }}" readonly class="readonly">
+
+    <label>Donor ID / Email</label>
+    <input type="text" name="donor_email" value="{{ donor.email }}" readonly class="readonly">
+
+    <label>Blood Group</label>
+    <input type="text" name="blood_group" value="{{ donor.blood_group }}" readonly class="readonly">
+
+    <div class="section-title">2. Preferred Donation Date & Time</div>
+    <label>Preferred Date</label>
+    <input type="date" name="preferred_date" min="{{ min_date }}">
+
+    <label>Preferred Time Slot</label>
+     <select name="preferred_time">
+      <option>10:00 AM – 11:00 AM</option>
+      <option>2:00 PM – 3:00 PM</option>
+      <option>4:00 PM – 5:00 PM</option>
+    </select>
+
+    <label>Alternate Date (Optional)</label>
+    <input type="date" name="alternate_date">
+
+    <div class="section-title">3. Donation Center Selection</div>
+    <label>Donation Center</label>
+    <select name="center_id" onchange="updateCenterDetails(this.value)">
+      {% for center in centers %}
+        <option value="{{ center.id }}">{{ center.name }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Address</label>
+    <input type="text" name="center_address" id="center_address" readonly class="readonly">
+
+    <label>City/State</label>
+    <input type="text" name="center_city" id="center_city" readonly class="readonly">
+
+    <div class="section-title">4. Additional Notes</div>
+    <label>Remarks / Notes</label>
+    <textarea name="notes" rows="4" placeholder="Any health concerns or instructions..."></textarea>
+
+    <button type="submit" class="button">Confirm Appointment</button>
+  </form>
+
+  <script>
+    const centerDetails = {{ centers_json|safe }};
+
+    function updateCenterDetails(centerId) {
+      const center = centerDetails.find(c => c.id == centerId);
+      document.getElementById('center_address').value = center ? center.address : '';
+      document.getElementById('center_city').value = center ? center.city + ', ' + center.state : '';
+    }
+  </script>
+</body>
+</html>

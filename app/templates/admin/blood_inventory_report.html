@@ -1,0 +1,259 @@
+{% extends 'admin/clean_layout.html' %}
+{% block content %}
+
+<h2 style="text-align:center; color:#b30000; margin-bottom: 40px;">Blood Inventory Report Dashboard</h2>
+
+<!-- Section 1: Blood Stock Transactions -->
+<section>
+  <h3>1️⃣ Blood Stock Transactions</h3>
+
+  <h4>Inflow (Stock Added)</h4>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Blood Group</th>
+        <th>Quantity</th>
+        <th>Remarks / Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for stock in inflow_data %}
+      <tr>
+        <td>
+          {{ stock.timestamp.strftime('%Y-%m-%d') if stock.timestamp else 'N/A' }}
+        </td>
+        <td>{{ stock.blood_group }}</td>
+        <td>{{ stock.units }} units</td>
+        <td>{{ stock.source or 'N/A' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>Outflow (Stock Issued)</h4>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Blood Group</th>
+        <th>Quantity</th>
+        <th>Remarks / Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for stock in outflow_data %}
+      <tr>
+       <td>
+            {{ stock.timestamp.strftime('%Y-%m-%d') if stock.timestamp else 'N/A' }}
+        </td>
+        <td>{{ stock.blood_group }}</td>
+        <td>{{ stock.units }} units</td>
+        <td>{{ stock.purpose or 'N/A' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<hr>
+
+<!-- Section 2: Expiry Tracking -->
+<section>
+  <h3>2️⃣ Expiry Tracking</h3>
+
+  <!-- ⚠️ Soon-to-Expire Units -->
+  <h4>⚠️ Soon-to-Expire Units (within 7 days)</h4>
+  {% if expiring_soon %}
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Unit ID</th>
+        <th>Blood Group</th>
+        <th>Component</th>
+        <th>Quantity</th>
+        <th>Source</th>
+        <th>Expiry Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for unit in expiring_soon %}
+      <tr>
+        <td>{{ unit.id }}</td>
+        <td>{{ unit.blood_group }}</td>
+        <td>{{ unit.component }}</td>
+        <td>{{ unit.quantity }}</td>
+        <td>{{ unit.source }}</td>
+        <td>{{ unit.expiry_date.strftime('%Y-%m-%d') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No units expiring soon.</p>
+  {% endif %}
+
+  <!-- 🗑️ Expired Units -->
+  <h4>🗑️ Expired Units</h4>
+  {% if expired_units %}
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Unit ID</th>
+        <th>Blood Group</th>
+        <th>Component</th>
+        <th>Quantity</th>
+        <th>Source</th>
+        <th>Expired On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for unit in expired_units %}
+      <tr>
+        <td>{{ unit.id }}</td>
+        <td>{{ unit.blood_group }}</td>
+        <td>{{ unit.component }}</td>
+        <td>{{ unit.quantity }}</td>
+        <td>{{ unit.source }}</td>
+        <td>{{ unit.expiry_date.strftime('%Y-%m-%d') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No expired units.</p>
+  {% endif %}
+</section>
+
+
+<hr>
+
+<!-- Section 3: Blood Collection Trends -->
+<section>
+  <h3>3️⃣ Blood Collection Trends</h3>
+  <ul>
+    {% for month, count in monthly_donations %}
+    <li>{{ month }} — {{ count }} donations</li>
+    {% endfor %}
+  </ul>
+
+  <!-- Chart Placeholder -->
+<div style="width: 60%; max-width: 700px; margin: auto;">
+  <canvas id="trendChart" style="height: 400px;"></canvas>
+</div>
+
+  <!-- Load Chart.js -->
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  const labels = {{ monthly_donations | map(attribute=0) | list | tojson }};
+  const data = {{ monthly_donations | map(attribute=1) | list | tojson }};
+
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Monthly Donations',
+        data: data,
+        backgroundColor: 'rgba(220, 53, 69, 0.6)', // red bars
+        borderColor: 'rgba(220, 53, 69, 1)',
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        }
+      }
+    }
+  });
+</script>
+
+</section>
+
+<hr>
+
+<!-- Section 4: Detailed Issuance History -->
+<section>
+  <h3>4️⃣ Detailed Issuance History</h3>
+  <table class="table table-bordered">
+    <thead><tr><th>Date</th><th>Recipient</th><th>Issued By</th><th>Quantity</th><th>Request ID</th></tr></thead>
+    <tbody>
+      {% for issue in issuance_history %}
+      <tr>
+        <td>{{ issue.updated_at.strftime('%Y-%m-%d') }}</td>
+        <td>{{ issue.recipient_id }}</td>
+        <td>{{ issue.updated_by or 'Admin' }}</td>
+        <td>{{ issue.units_required }} units</td>
+        <td>{{ issue.id }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<hr>
+
+<!-- Section 5: Blood Source Report -->
+<section>
+  <h3>5️⃣ Blood Source Report</h3>
+  <ul>
+    {% for source, count in source_data %}
+    <li>{{ source }} — {{ count }} units</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<hr>
+<hr>
+<section>
+  <h3>7️⃣ Recipients Blood Issuance Report</h3>
+
+  <!-- Download PDF button -->
+  <form method="GET" action="{{ url_for('admin.download_recipient_blood_pdf') }}">
+    <button type="submit" class="btn btn-primary">Download PDF</button>
+  </form>
+
+<a href="{{ url_for('admin.download_recipient_blood_pdf') }}" class="btn btn-primary" target="_blank">Download Recipient Blood Report (PDF)</a>
+
+  <!-- Recipient Blood Issuance Table -->
+  <table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Recipient ID</th>
+      <th>Recipient Name</th>
+      <th>Units Received</th>
+      <th>Date Issued</th>
+      <th>Download Report (PDF)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for recipient in recipient_blood_data %}
+    <tr>
+      <td>{{ recipient.id }}</td>
+      <td>{{ recipient.name }}</td>
+      <td>{{ recipient.units }}</td>
+      <td>{{ recipient.updated_at.strftime('%Y-%m-%d') if recipient.updated_at else 'N/A' }}</td>
+      <td>
+        <a href="{{ url_for('admin.download_recipient_report', recipient_id=recipient.id) }}"
+           class="btn btn-sm btn-primary" target="_blank">Download PDF</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No recipient blood issuance data found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</section>
+
+
+{% endblock %}

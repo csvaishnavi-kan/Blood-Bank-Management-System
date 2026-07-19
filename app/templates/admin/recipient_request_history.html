@@ -1,0 +1,157 @@
+{% extends 'admin/clean_layout.html' %}
+
+{% block content %}
+<style>
+  .header {
+    font-family: 'Segoe UI', sans-serif;
+    color: #8B0000;
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .subtext {
+    color: #444;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .recipient-card {
+    background-color: #fff0f0;
+    border-left: 6px solid #8B0000;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 30px;
+    font-family: 'Segoe UI', sans-serif;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+  }
+
+  .recipient-card h3 {
+    margin-top: 0;
+    color: #8B0000;
+    font-size: 20px;
+  }
+
+  .recipient-card p {
+    margin: 5px 0;
+    font-size: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  thead {
+    background-color: #8B0000;
+    color: white;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 15px;
+  }
+
+  tbody tr:hover {
+    background-color: #fff5f5;
+  }
+
+  .status-approved {
+    color: green;
+    font-weight: bold;
+  }
+
+  .status-rejected {
+    color: red;
+    font-weight: bold;
+  }
+
+  .status-completed {
+    color: gray;
+    font-weight: bold;
+  }
+
+  .status-pending {
+    color: goldenrod;
+    font-weight: bold;
+  }
+
+  .back-link {
+    margin-top: 30px;
+    display: inline-block;
+    font-family: 'Segoe UI', sans-serif;
+    color: #8B0000;
+    text-decoration: none;
+    font-size: 16px;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+</style>
+
+<h2 class="header">🩸 Request History for <strong>{{ recipient.name }}</strong></h2>
+
+<!-- Recipient Info -->
+<div class="recipient-card">
+  <h3>Recipient Details:</h3>
+  <p><strong>Name:</strong> {{ recipient.name }}</p>
+  <p><strong>Age:</strong> {{ recipient.age }}</p>
+  <p><strong>Gender:</strong> {{ recipient.gender }}</p>
+  <p><strong>Blood Group:</strong> {{ recipient.blood_group }}</p>
+  <p><strong>Email:</strong> {{ recipient.email }}</p>
+</div>
+
+<!-- Request Table -->
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Units</th>
+      <th>Urgency</th>
+      <th>Hospital</th>
+      <th>Address</th>
+      <th>Doctor</th>
+      <th>Contact</th>
+      <th>Phone</th>
+      <th>Requested</th>
+      <th>Required</th>
+      <th>Note</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for request in requests %}
+    <tr>
+      <td>
+        <span class="status-{{ request.status.lower() }}">{{ request.status.capitalize() }}</span>
+      </td>
+      <td>{{ request.units }}</td>
+      <td>{{ request.urgency }}</td>
+      <td>{{ request.hospital_name }}</td>
+      <td>{{ request.hospital_address }}</td>
+      <td>{{ request.doctor_name }}</td>
+      <td>{{ request.contact_person }}</td>
+      <td>{{ request.phone_number }}</td>
+      <td>{{ request.request_date.strftime('%Y-%m-%d') if request.request_date else '' }}</td>
+      <td>{{ request.required_datetime.strftime('%Y-%m-%d') if request.required_datetime else '' }}</td>
+      <td>{{ request.note }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="11" style="text-align:center; color: gray;">No request history available.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<a href="{{ url_for('admin.manage_recipients') }}" class="back-link">← Back to Recipients</a>
+{% endblock %}
