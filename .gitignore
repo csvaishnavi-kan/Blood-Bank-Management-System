@@ -1,0 +1,25 @@
+# Environment files
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# SQLite databases
+*.db
+*.sqlite3
+
+# Sensitive reports
+backend/*_report.pdf
+
+# Postman credentials
+.postman/Post Api.txt
+
+# Postman files
+.postman/
+backend/postman/

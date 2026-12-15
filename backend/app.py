@@ -5,6 +5,9 @@ from extensions import db
 from flask_cors import CORS
 from flask_migrate import Migrate
 
+from dotenv import load_dotenv
+import os
+
 from models.user import User
 from models.donor import Donor
 from models.recipient import Recipient
@@ -36,10 +39,14 @@ from routes.blood_drive import blood_drive_bp
 
 app = Flask(__name__)
 
+load_dotenv()
+
 
 app.config.from_object(Config)
 
-app.secret_key = "***REMOVED***"
+
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+
 
 CORS(
     app,
